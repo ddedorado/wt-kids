@@ -35,6 +35,14 @@ Thumbs.db
 # Test coverage
 coverage/
 
+# Articles data (generated content)
+src/data/articles/*.json
+src/data/articles/assets/
+src/data/manifest.json
+
+# Claude skills
+.claude/skills/
+
 # Misc
 *.tgz
 *.local
