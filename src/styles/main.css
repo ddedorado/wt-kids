@@ -1,0 +1,218 @@
+@import './print.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-wol-paper text-wol-ink font-ui antialiased;
+  }
+
+  html.dark body {
+    @apply bg-slate-900 text-slate-100;
+  }
+
+  /* Tipografía de lectura para el cuerpo del artículo */
+  .reading {
+    @apply font-reading text-[1.0625rem] leading-[1.75];
+  }
+
+  @media (min-width: 768px) {
+    .reading {
+      @apply text-lg leading-[1.8];
+    }
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium
+           transition-colors focus:outline-none focus-visible:ring-2
+           focus-visible:ring-wol-blue focus-visible:ring-offset-2;
+  }
+
+  .btn-primary {
+    @apply btn bg-wol-blue text-white hover:bg-wol-blue-dark;
+  }
+
+  .btn-ghost {
+    @apply btn text-wol-blue hover:bg-wol-blue-light dark:hover:bg-slate-800 dark:text-slate-100;
+  }
+
+  /* Caja de respuesta del niño (editable). */
+  .answer-box {
+    @apply mt-2 min-h-[6rem] rounded-md border border-dashed border-slate-400
+           bg-white/60 dark:bg-slate-800/40 dark:border-slate-600;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent,
+      transparent 1.75rem,
+      rgba(100, 116, 139, 0.35) 1.75rem,
+      rgba(100, 116, 139, 0.35) calc(1.75rem + 1px)
+    );
+  }
+
+  .answer-box[contenteditable] {
+    @apply px-3 py-2 text-sm leading-[1.75rem] font-reading;
+    outline: none;
+  }
+
+  .answer-box[contenteditable]:focus {
+    @apply border-wol-blue border-solid ring-2 ring-wol-blue/30;
+  }
+
+  /* ── Text highlight / underline ─────────────────────────── */
+  .text-highlight {
+    background-color: #fef08a;
+    border-radius: 2px;
+    padding: 0 1px;
+  }
+
+  html.dark .text-highlight {
+    background-color: #854d0e;
+    color: #fef9c3;
+  }
+
+  .text-underline {
+    text-decoration: underline;
+    text-decoration-color: #0b5ea8;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 2px;
+  }
+
+  /* ── Floating highlight toolbar ─────────────────────────── */
+  .highlight-toolbar {
+    position: fixed;
+    z-index: 40;
+    display: flex;
+    gap: 2px;
+    padding: 4px;
+    background: #1e293b;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    transform: translate(-50%, -100%) translateY(-8px);
+  }
+
+  .highlight-toolbar button {
+    padding: 4px 10px;
+    color: white;
+    border-radius: 4px;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+
+  .highlight-toolbar button:hover {
+    background: #334155;
+  }
+
+  .highlight-toolbar .toolbar-underline {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  /* ── Bible reference tooltip ────────────────────────────── */
+  .bible-tooltip-wrapper {
+    position: relative;
+    display: inline;
+  }
+
+  .bible-tooltip {
+    visibility: hidden;
+    opacity: 0;
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1e293b;
+    color: #f1f5f9;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 0.8125rem;
+    font-style: normal;
+    line-height: 1.4;
+    white-space: normal;
+    width: max-content;
+    max-width: 280px;
+    z-index: 30;
+    pointer-events: none;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  }
+
+  .bible-tooltip::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: #1e293b;
+  }
+
+  .bible-tooltip-wrapper.is-open .bible-tooltip {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* ── Image lightbox modal ───────────────────────────────── */
+  .image-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(4px);
+    padding: 1rem;
+  }
+
+  .image-modal-close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 9999px;
+    background: rgba(0, 0, 0, 0.5);
+    color: white;
+    font-size: 1.25rem;
+    cursor: pointer;
+    transition: background-color 0.15s;
+    border: none;
+  }
+
+  .image-modal-close:hover {
+    background: rgba(0, 0, 0, 0.7);
+  }
+
+  .image-modal-img {
+    max-height: 90vh;
+    max-width: 90vw;
+    object-fit: contain;
+    border-radius: 0.5rem;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    user-select: none;
+  }
+
+  /* ── Fade transition ────────────────────────────────────── */
+  .fade-enter-active,
+  .fade-leave-active {
+    transition: opacity 0.2s ease;
+  }
+
+  .fade-enter-from,
+  .fade-leave-to {
+    opacity: 0;
+  }
+}

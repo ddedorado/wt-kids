@@ -1,0 +1,46 @@
+{
+  "name": "wt-kids",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Simplificador de artículos de estudio de La Atalaya para niños de 6-7 años. Uso personal.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "scan": "node scripts/scan-articles.js",
+    "icons": "node scripts/generate-icons.js",
+    "type-check": "vue-tsc --noEmit",
+    "cap:sync": "pnpm build && npx cap sync",
+    "cap:android": "pnpm build && npx cap sync android && npx cap open android",
+    "cap:apk": "pnpm build && npx cap sync android && JAVA_HOME=/opt/android-studio/jbr ANDROID_HOME=$HOME/Android/Sdk android/gradlew -p android assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.2.1",
+    "pinia": "^2.2.4",
+    "vue": "^3.5.12",
+    "vue-router": "^4.4.5"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.2.1",
+    "@capacitor/cli": "^6.2.1",
+    "@capacitor/ios": "^6.2.1",
+    "@google/generative-ai": "^0.21.0",
+    "@types/node": "^22.7.5",
+    "@vitejs/plugin-vue": "^5.1.4",
+    "autoprefixer": "^10.4.20",
+    "cheerio": "^1.0.0",
+    "dotenv": "^16.4.5",
+    "postcss": "^8.4.47",
+    "sharp": "^0.33.5",
+    "tailwindcss": "^3.4.14",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.9",
+    "vite-plugin-pwa": "^0.20.5",
+    "vue-tsc": "^2.1.6"
+  },
+  "packageManager": "pnpm@9.12.1",
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,194 @@
+/*
+ * Estilos de impresión.
+ * Siempre modo claro: fondo blanco, texto negro. Se fuerzan colores
+ * sobre cualquier clase dark: de Tailwind.
+ */
+
+@media print {
+  @page {
+    size: A4;
+    margin: 15mm 14mm 15mm 14mm;
+  }
+
+  /* ── Forzar modo claro ──────────────────────────────────── */
+  html,
+  html.dark,
+  body,
+  html.dark body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  /* Neutralizar TODOS los dark:* de Tailwind que afectan colores/fondos */
+  html.dark .dark\:bg-slate-900,
+  html.dark .dark\:bg-slate-800\/40,
+  html.dark .dark\:text-slate-100,
+  html.dark .dark\:text-slate-200,
+  html.dark .dark\:text-slate-300,
+  html.dark .dark\:text-slate-400,
+  html.dark .dark\:text-slate-500,
+  html.dark .dark\:text-sky-300,
+  html.dark .dark\:hover\:bg-slate-800,
+  html.dark .dark\:border-slate-600,
+  html.dark .dark\:border-slate-700 {
+    background: transparent !important;
+    color: inherit !important;
+    border-color: inherit !important;
+  }
+
+  /* Forzar la preservación de colores (Chrome/Firefox) para que los
+     elementos coloreados -- círculo de número, bordes, citas -- se vean. */
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* ── Ocultar elementos no imprimibles ───────────────────── */
+  .no-print,
+  nav,
+  .app-header,
+  header.app-header,
+  aside.app-sidebar,
+  button,
+  .highlight-toolbar,
+  .image-modal-overlay,
+  .bible-tooltip {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  /* ── Contenedor principal ───────────────────────────────── */
+  article {
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 11pt;
+    line-height: 1.5;
+    color: #000 !important;
+  }
+
+  article h1 {
+    font-size: 20pt;
+    color: #0b5ea8 !important;
+    margin-bottom: 3mm;
+  }
+
+  article h3 {
+    font-size: 13pt;
+    color: #0b5ea8 !important;
+  }
+
+  /* Texto base y mainIdea */
+  article .italic {
+    font-style: italic;
+  }
+  article .border-l-4 {
+    border-left: 3px solid #0b5ea8 !important;
+    padding-left: 3mm;
+  }
+
+  /* Texto de párrafos: siempre negro */
+  article p,
+  article section p {
+    color: #000 !important;
+  }
+
+  /* Bloques de pregunta: evitar cortes a mitad. */
+  article section {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin-bottom: 6mm;
+  }
+
+  /* Círculo numerado de la pregunta. */
+  article .rounded-full {
+    background: #0b5ea8 !important;
+    color: #ffffff !important;
+    width: 7mm !important;
+    height: 7mm !important;
+    font-size: 10pt;
+  }
+
+  /* Caja de respuesta → líneas de cuaderno. */
+  .answer-box {
+    margin: 2mm 0 3mm 0 !important;
+    min-height: 22mm !important;
+    border: none !important;
+    background: none !important;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent,
+      transparent 7mm,
+      #666 7mm,
+      #666 calc(7mm + 0.25mm)
+    ) !important;
+  }
+
+  /* Lista de citas bíblicas: borde lateral y cursiva. */
+  article ul {
+    border-left: 2px solid #0b5ea8 !important;
+    padding-left: 4mm !important;
+    margin-top: 2mm !important;
+  }
+  article ul li {
+    font-style: italic;
+    font-size: 10.5pt;
+    margin-bottom: 1mm;
+    color: #333 !important;
+  }
+  article ul li .font-semibold {
+    font-style: normal;
+    font-weight: 700;
+    color: #0b5ea8 !important;
+  }
+
+  /* Imágenes: tamaño moderado, centradas, sin corte a mitad. */
+  figure {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin: 3mm auto !important;
+    text-align: center;
+  }
+  figure img {
+    max-width: 85mm !important;
+    max-height: 70mm !important;
+    width: auto !important;
+    height: auto !important;
+    box-shadow: none !important;
+  }
+  figure figcaption {
+    font-size: 9pt;
+    color: #444 !important;
+    margin-top: 1mm;
+  }
+
+  /* Atribución al final. */
+  .attribution {
+    margin-top: 8mm;
+    padding-top: 3mm;
+    border-top: 1px solid #999;
+    font-size: 8.5pt;
+    color: #333 !important;
+  }
+
+  /* Resaltados: imprimir como fondo amarillo suave */
+  .text-highlight {
+    background-color: #fef08a !important;
+    color: #000 !important;
+  }
+
+  .text-underline {
+    text-decoration: underline !important;
+    text-decoration-color: #0b5ea8 !important;
+  }
+}
+
+@media not print {
+  .print-only {
+    display: none !important;
+  }
+}

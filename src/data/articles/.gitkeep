@@ -1,0 +1,6 @@
+# Artículos simplificados
+
+Los archivos `.json` en esta carpeta son generados por `pnpm scan`.
+Las imágenes se guardan en `assets/<id>/`.
+
+**No edites manualmente** los JSON: el script sobrescribirá los cambios.
