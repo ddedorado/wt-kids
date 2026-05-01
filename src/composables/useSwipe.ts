@@ -1,4 +1,4 @@
-import { ref, onMounted, onUnmounted, type Ref } from 'vue';
+import { onMounted, onUnmounted, type Ref } from 'vue';
 
 interface UseSwipeOptions {
   onSwipeLeft?: () => void;

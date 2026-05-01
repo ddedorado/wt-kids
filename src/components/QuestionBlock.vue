@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, nextTick, watch } from "vue";
+import { ref, onMounted, onUnmounted, nextTick } from "vue";
 import type { StudyBlock } from "@/types";
 import { useArticleState } from "@/composables/useArticleState";
 

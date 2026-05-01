@@ -18,7 +18,7 @@ const router = useRouter();
 const article = ref<Article | null>(null);
 const articleEl = ref<HTMLElement | null>(null);
 const { current: modalImage, close: closeModal } = useImageModal();
-const { state: articleState, getBlock } = useArticleState();
+const { state: articleState } = useArticleState();
 
 async function load(id: string) {
   useArticleState(id); // init state for this article
