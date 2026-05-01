@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from "vue";
+import { ref, onMounted, onUnmounted, nextTick, watch } from "vue";
 import type { StudyBlock } from "@/types";
+import { useArticleState } from "@/composables/useArticleState";
 
-defineProps<{ block: StudyBlock }>();
+const props = defineProps<{ block: StudyBlock; articleId: string }>();
+const { getBlock, setAnswer, setHighlightedHtml } = useArticleState();
 
 // ── Bible tooltip (solo click, uno a la vez) ───────────────────────
 const openTooltip = ref<HTMLElement | null>(null);
@@ -26,10 +28,19 @@ function closeTooltips() {
 
 // ── Highlight toolbar ──────────────────────────────────────────────
 const paragraphRef = ref<HTMLElement | null>(null);
+const answerRef = ref<HTMLElement | null>(null);
 const showToolbar = ref(false);
 const toolbarPos = ref({ x: 0, y: 0 });
 
-function onTextSelect() {
+function onTextSelect(event?: Event) {
+  if (event?.type === 'touchend') {
+    setTimeout(showToolbarForSelection, 80);
+    return;
+  }
+  showToolbarForSelection();
+}
+
+function showToolbarForSelection() {
   const sel = window.getSelection();
   if (
     !sel ||
@@ -60,6 +71,7 @@ function wrapSelection(el: HTMLElement) {
   }
   sel.removeAllRanges();
   showToolbar.value = false;
+  persistHighlights();
 }
 
 function doHighlight() {
@@ -106,6 +118,7 @@ function doClear() {
   }
   sel.removeAllRanges();
   showToolbar.value = false;
+  persistHighlights();
 }
 
 function onSelectionChange() {
@@ -119,9 +132,35 @@ function onSelectionChange() {
   }
 }
 
+// ── Persistence ────────────────────────────────────────────────────
+function persistHighlights() {
+  if (paragraphRef.value) {
+    setHighlightedHtml(props.block.number, paragraphRef.value.innerHTML);
+  }
+}
+
+function restoreState() {
+  const blockState = getBlock(props.block.number);
+  // Restore highlights
+  if (blockState.highlightedHtml && paragraphRef.value) {
+    paragraphRef.value.innerHTML = blockState.highlightedHtml;
+  }
+  // Restore answer
+  if (blockState.answer && answerRef.value) {
+    answerRef.value.textContent = blockState.answer;
+  }
+}
+
+function onAnswerInput() {
+  if (answerRef.value) {
+    setAnswer(props.block.number, answerRef.value.textContent ?? '');
+  }
+}
+
 onMounted(() => {
   document.addEventListener("selectionchange", onSelectionChange);
   document.addEventListener("click", closeTooltips);
+  nextTick(() => restoreState());
 });
 onUnmounted(() => {
   document.removeEventListener("selectionchange", onSelectionChange);
@@ -153,19 +192,21 @@ function onAnswerPaste(e: ClipboardEvent) {
 
     <!-- Caja para escribir la respuesta (contenteditable, solo local). -->
     <div
+      ref="answerRef"
       class="answer-box"
       contenteditable="true"
       role="textbox"
       :aria-label="`Respuesta pregunta ${block.number}`"
       @paste="onAnswerPaste"
+      @input="onAnswerInput"
     />
 
     <!-- Párrafo con soporte de subrayado / resaltado. -->
     <p
       ref="paragraphRef"
-      class="reading mt-4 text-slate-800 dark:text-slate-200 whitespace-pre-line"
+      class="reading mt-4 text-slate-800 dark:text-slate-200 whitespace-pre-line selectable-text"
       @mouseup="onTextSelect"
-      @touchend="onTextSelect"
+      @touchend="onTextSelect($event)"
     >
       {{ block.simplifiedParagraph }}
     </p>
@@ -177,17 +218,18 @@ function onAnswerPaste(e: ClipboardEvent) {
         class="highlight-toolbar no-print"
         :style="{ left: `${toolbarPos.x}px`, top: `${toolbarPos.y}px` }"
       >
-        <button @mousedown.prevent="doHighlight" title="Resaltar">
+        <button @mousedown.prevent="doHighlight" @touchstart.prevent="doHighlight" title="Resaltar">
           🖍️
         </button>
         <button
           @mousedown.prevent="doUnderline"
+          @touchstart.prevent="doUnderline"
           title="Subrayar"
           class="toolbar-underline"
         >
           S
         </button>
-        <button @mousedown.prevent="doClear" title="Borrar formato">✕</button>
+        <button @mousedown.prevent="doClear" @touchstart.prevent="doClear" title="Borrar formato">✕</button>
       </div>
     </Teleport>
 
@@ -204,6 +246,7 @@ function onAnswerPaste(e: ClipboardEvent) {
         <span
           class="bible-tooltip-wrapper"
           @click.stop="toggleTooltip($event)"
+          @touchend.stop.prevent="toggleTooltip($event)"
         >
           <span class="not-italic font-semibold text-wol-blue dark:text-sky-300 cursor-pointer">
             {{ bref.citation }}{{ bref.verbatimText ? ":" : "" }}

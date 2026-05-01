@@ -1,6 +1,18 @@
 <script setup lang="ts">
 import { RouterLink } from "vue-router";
 import ThemeToggle from "@/components/ThemeToggle.vue";
+import { useFontSize } from "@/composables/useFontSize";
+import { useOfflineStatus } from "@/composables/useOfflineStatus";
+
+const { currentSize, cycle } = useFontSize();
+const { isOfflineReady } = useOfflineStatus();
+
+const sizeLabel: Record<string, string> = {
+  small: 'A⁻',
+  normal: 'A',
+  large: 'A⁺',
+  xlarge: 'A⁺⁺',
+};
 </script>
 
 <template>
@@ -15,6 +27,17 @@ import ThemeToggle from "@/components/ThemeToggle.vue";
         <span aria-hidden="true">📖</span>
         <span>WT Kids</span>
       </RouterLink>
+
+      <!-- Offline badge -->
+      <span
+        v-if="isOfflineReady"
+        class="hidden sm:inline-flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400"
+        title="Disponible sin conexión"
+      >
+        <span class="inline-block w-2 h-2 rounded-full bg-emerald-500" />
+        Offline
+      </span>
+
       <nav class="ml-auto flex items-center gap-2">
         <RouterLink
           to="/"
@@ -24,6 +47,15 @@ import ThemeToggle from "@/components/ThemeToggle.vue";
         >
           Artículos
         </RouterLink>
+        <!-- Font size toggle -->
+        <button
+          type="button"
+          class="btn-ghost font-mono text-sm"
+          title="Cambiar tamaño de texto"
+          @click="cycle"
+        >
+          {{ sizeLabel[currentSize] }}
+        </button>
         <ThemeToggle />
       </nav>
     </div>
